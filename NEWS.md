@@ -1,3 +1,9 @@
+# biobench 0.5.0
+
+* `rhc`: Right Heart Catheterization study (Connors et al. 1996), 5735 critically ill adults with and without a
+  catheter in the first 24 hours, 30-day mortality and 50 baseline covariates; the standard example for propensity
+  score methods. From the Vanderbilt Department of Biostatistics data repository.
+
 # biobench 0.4.1
 
 * `highriskpreg` help: the count of records aged 55 to 65 is 29 (was given as 30); the single record aged 10 and the heaping at 60 (15 records) are stated. Data unchanged.
