@@ -175,7 +175,8 @@ biobenchindex <- function(outcome = NULL,
     "diagnoses", "other", "irr", NA,
     "wenchuan", "other", "MPsychoR", NA,
     "cigarettes", "regression", "AER", "packs",
-    "whostdpop", "other", "biobench", NA
+    "whostdpop", "other", "biobench", NA,
+    "rhc", "classification", "biobench", "dth30"
   ), ncol = 4, byrow = TRUE)
   meta <- rbind(meta, data.frame(dataset = more[, 1], task = more[, 2],
                                  source_package = more[, 3],

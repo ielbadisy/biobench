@@ -34,18 +34,19 @@ carries clear reuse terms. Most come from CRAN packages:
 [panglm](https://github.com/ielbadisy/panglm) (`healthspend`, World Bank
 WDI, CC BY 4.0; `medicaid`, US Census ACS),
 [CEACT](https://github.com/ielbadisy/CEACT) (`trialcea`), and the R
-`datasets` package (`seatbelts`, `respdeaths`). Twelve datasets with no
-upstream R package are curated in biobench itself from their original
+`datasets` package (`seatbelts`, `respdeaths`). Thirteen datasets with
+no upstream R package are curated in biobench itself from their original
 publications (source label `"biobench"`): cohorts and surveys such as
 `crcfes`, `framingham`, `metabric` and `arthritis` (NHANES 2007-2008),
 plus two trials transcribed from Peace and Chen (2010), *Clinical Trial
-Data Analysis Using R* (`dpb`, `duodenal`), and the WHO World Standard
-Population (`whostdpop`). Three melanoma immunotherapy cohorts
-(`melgide`, `melmsk`, `melliu`) and the TCGA lung adenocarcinoma panel
-(`tcgaluad`) come from [cBioPortal](https://www.cbioportal.org) and are
-under the [ODC Open Database
-License](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL) 1.0.
-`miceprotein` comes from the [UCI Machine Learning
+Data Analysis Using R* (`dpb`, `duodenal`), the WHO World Standard
+Population (`whostdpop`), and the Right Heart Catheterization study
+(`rhc`, Vanderbilt Department of Biostatistics data repository). Three
+melanoma immunotherapy cohorts (`melgide`, `melmsk`, `melliu`) and the
+TCGA lung adenocarcinoma panel (`tcgaluad`) come from
+[cBioPortal](https://www.cbioportal.org) and are under the [ODC Open
+Database License](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL)
+1.0. `miceprotein` comes from the [UCI Machine Learning
 Repository](https://archive.ics.uci.edu/dataset/342) (CC BY 4.0) and
 `geolung` from the [Gene Expression
 Omnibus](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE10072)
@@ -186,6 +187,7 @@ biobenchindex()
 #> 84       wenchuan          other                                      <NA>
 #> 85     cigarettes     regression                                     packs
 #> 86      whostdpop          other                                      <NA>
+#> 87            rhc classification                                     dth30
 #>    source_package  n_row n_col has_missing highdim
 #> 1         mlbench    699    11        TRUE   FALSE
 #> 2         mlbench    768     9        TRUE   FALSE
@@ -273,6 +275,7 @@ biobenchindex()
 #> 84       MPsychoR    362    17        TRUE   FALSE
 #> 85            AER     96     9       FALSE   FALSE
 #> 86       biobench     21     5        TRUE   FALSE
+#> 87       biobench   5735    62        TRUE   FALSE
 ```
 
 Filter by task, dimensionality, source, size, or missingness:
@@ -347,8 +350,8 @@ compare(
 #>     model   metric   mean     sd n std_error conf_level conf_low conf_high
 #> 1     glm accuracy 0.9298 0.0108 5    0.0049       0.95   0.9163    0.9432
 #> 2     glm      auc 0.9466 0.0065 5    0.0029       0.95   0.9385    0.9546
-#> 3  ranger accuracy 0.9620 0.0119 5    0.0053       0.95   0.9472    0.9768
-#> 4  ranger      auc 0.9916 0.0033 5    0.0015       0.95   0.9876    0.9956
+#> 3  ranger accuracy 0.9722 0.0060 5    0.0027       0.95   0.9647    0.9797
+#> 4  ranger      auc 0.9934 0.0031 5    0.0014       0.95   0.9895    0.9973
 #> 5 xgboost accuracy 0.9576 0.0188 5    0.0084       0.95   0.9342    0.9809
 #> 6 xgboost      auc 0.9853 0.0118 5    0.0053       0.95   0.9706    1.0000
 #>   tuned rank
@@ -358,6 +361,18 @@ compare(
 #> 4 FALSE    1
 #> 5 FALSE    2
 #> 6 FALSE    2
+#> 
+#> Paired differences vs glm (naive resampled t):
+#>     model reference   metric difference std_error conf_low conf_high statistic
+#> 1  ranger       glm accuracy     0.0424    0.0042   0.0307    0.0542   10.0571
+#> 2  ranger       glm      auc     0.0468    0.0026   0.0396    0.0540   18.1547
+#> 3 xgboost       glm accuracy     0.0278    0.0094   0.0019    0.0538    2.9754
+#> 4 xgboost       glm      auc     0.0387    0.0036   0.0286    0.0487   10.6879
+#>   p_value n
+#> 1  0.0005 5
+#> 2  0.0001 5
+#> 3  0.0409 5
+#> 4  0.0004 5
 ```
 
 The same recipe scales to a multi-dataset benchmark study: pick datasets
@@ -386,11 +401,11 @@ results <- lapply(names(benchmark_sets), function(nm) {
 
 do.call(rbind, results)[, c("dataset", "model", "mean", "sd", "rank")]
 #>        dataset   model      mean          sd rank
-#> 1 breastcancer  ranger 0.9604974 0.014152343    1
+#> 1 breastcancer  ranger 0.9736794 0.008246792    1
 #> 2 breastcancer xgboost 0.9575777 0.018819337    2
 #> 3        pima2  ranger 0.7779617 0.049728946    1
 #> 4        pima2 xgboost 0.7524505 0.028908051    2
-#> 5          dna  ranger 0.9526035 0.003243635    2
+#> 5          dna  ranger 0.9563697 0.004908774    2
 #> 6          dna xgboost 0.9610783 0.007729777    1
 ```
 
@@ -400,36 +415,37 @@ datasets go into `benchmark_sets` for a larger study.
 
 ## Datasets by task
 
-### Classification (n = 26)
+### Classification (n = 27)
 
-| Dataset          | Description                                                    |     n |   p | Source      |
-|------------------|----------------------------------------------------------------|------:|----:|-------------|
-| `arthritis`      | Arthritis in NHANES 2007-2008                                  |  4856 |  12 | biobench    |
-| `breastcancer`   | Wisconsin breast cancer cytology                               |   699 |  11 | mlbench     |
-| `burn1000`       | National Burn Repository mortality                             |  1000 |   9 | aplore3     |
-| `chdage`         | Coronary heart disease and age                                 |   100 |   4 | aplore3     |
-| `covidtest`      | COVID-19 PCR testing cohort                                    | 15524 |  17 | medicaldata |
-| `dna`            | Splice-junction gene sequences                                 |  3186 | 181 | mlbench     |
-| `duodenal`       | Duodenal ulcer healing trial                                   |   703 |   7 | biobench    |
-| `esophca`        | Esophageal cancer case-control study                           |    88 |   5 | medicaldata |
-| `geolung`        | Lung adenocarcinoma and normal lung gene expression (GSE10072) |   107 | 107 | geo         |
-| `glow500`        | GLOW osteoporosis fracture risk                                |   500 |  15 | aplore3     |
-| `haberman`       | Haberman breast cancer survival                                |   306 |   4 | biobench    |
-| `highriskpreg`   | Maternal health risk assessment                                |  1205 |  13 | biobench    |
-| `icu`            | ICU mortality                                                  |   200 |  21 | aplore3     |
-| `indorct`        | Rectal indomethacin RCT for post-ERCP pancreatitis             |   602 |  33 | medicaldata |
-| `licorice`       | Licorice gargle RCT for post-extubation cough                  |   235 |  19 | medicaldata |
-| `miceprotein`    | Mouse cortex protein expression (Down syndrome model)          |  1080 |  82 | uci         |
-| `myopia`         | Orinda myopia study                                            |   618 |  18 | aplore3     |
-| `nhanes`         | NHANES obesity survey extract                                  |  6482 |  21 | aplore3     |
-| `opt`            | Periodontal therapy and preterm birth                          |   823 | 171 | medicaldata |
-| `pima2`          | Pima Indians diabetes (corrected)                              |   768 |   9 | mlbench     |
-| `polypharm`      | Polypharmacy in mental health services                         |  3500 |  14 | aplore3     |
-| `respiratory`    | Respiratory illness clinical trial                             |   555 |   7 | HSAUR3      |
-| `scurvy`         | James Lind’s scurvy trial (1757)                               |    12 |   8 | medicaldata |
-| `streptb`        | Streptomycin RCT for pulmonary tuberculosis (1948)             |   107 |  13 | medicaldata |
-| `tobaccomorocco` | Morocco youth tobacco survey                                   |  3915 |  27 | biobench    |
-| `toenail`        | Toenail infection clinical trial                               |  1908 |   5 | HSAUR3      |
+| Dataset          | Description                                                      |     n |   p | Source      |
+|------------------|------------------------------------------------------------------|------:|----:|-------------|
+| `arthritis`      | Arthritis in NHANES 2007-2008                                    |  4856 |  12 | biobench    |
+| `breastcancer`   | Wisconsin breast cancer cytology                                 |   699 |  11 | mlbench     |
+| `burn1000`       | National Burn Repository mortality                               |  1000 |   9 | aplore3     |
+| `chdage`         | Coronary heart disease and age                                   |   100 |   4 | aplore3     |
+| `covidtest`      | COVID-19 PCR testing cohort                                      | 15524 |  17 | medicaldata |
+| `dna`            | Splice-junction gene sequences                                   |  3186 | 181 | mlbench     |
+| `duodenal`       | Duodenal ulcer healing trial                                     |   703 |   7 | biobench    |
+| `esophca`        | Esophageal cancer case-control study                             |    88 |   5 | medicaldata |
+| `geolung`        | Lung adenocarcinoma and normal lung gene expression (GSE10072)   |   107 | 107 | geo         |
+| `glow500`        | GLOW osteoporosis fracture risk                                  |   500 |  15 | aplore3     |
+| `haberman`       | Haberman breast cancer survival                                  |   306 |   4 | biobench    |
+| `highriskpreg`   | Maternal health risk assessment                                  |  1205 |  13 | biobench    |
+| `icu`            | ICU mortality                                                    |   200 |  21 | aplore3     |
+| `indorct`        | Rectal indomethacin RCT for post-ERCP pancreatitis               |   602 |  33 | medicaldata |
+| `licorice`       | Licorice gargle RCT for post-extubation cough                    |   235 |  19 | medicaldata |
+| `miceprotein`    | Mouse cortex protein expression (Down syndrome model)            |  1080 |  82 | uci         |
+| `myopia`         | Orinda myopia study                                              |   618 |  18 | aplore3     |
+| `nhanes`         | NHANES obesity survey extract                                    |  6482 |  21 | aplore3     |
+| `opt`            | Periodontal therapy and preterm birth                            |   823 | 171 | medicaldata |
+| `pima2`          | Pima Indians diabetes (corrected)                                |   768 |   9 | mlbench     |
+| `polypharm`      | Polypharmacy in mental health services                           |  3500 |  14 | aplore3     |
+| `respiratory`    | Respiratory illness clinical trial                               |   555 |   7 | HSAUR3      |
+| `rhc`            | Right heart catheterization in critically ill adults (RHC study) |  5735 |  62 | biobench    |
+| `scurvy`         | James Lind’s scurvy trial (1757)                                 |    12 |   8 | medicaldata |
+| `streptb`        | Streptomycin RCT for pulmonary tuberculosis (1948)               |   107 |  13 | medicaldata |
+| `tobaccomorocco` | Morocco youth tobacco survey                                     |  3915 |  27 | biobench    |
+| `toenail`        | Toenail infection clinical trial                                 |  1908 |   5 | HSAUR3      |
 
 ### Regression (n = 19)
 
